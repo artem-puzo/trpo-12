@@ -1,31 +1,28 @@
 <template>
   <div class="item-list">
     <div v-if="items.length === 0" class="empty-state">
-      Нет задач для отображения.
+      Нет элементов для отображения.
     </div>
     <ItemCard
       v-for="item in items"
       :key="item.id"
       :item="item"
-      @delete-item="$emit('delete-item', $event)"
+      @delete-item="emit('delete-item', $event)"
     />
   </div>
 </template>
 
-<script>
+<script setup>
 import ItemCard from './ItemCard.vue';
 
-export default {
-  name: 'ItemList',
-  components: { ItemCard },
-  props: {
-    items: {
-      type: Array,
-      required: true
-    }
-  },
-  emits: ['delete-item']
-}
+const props = defineProps({
+  items: {
+    type: Array,
+    required: true
+  }
+});
+
+const emit = defineEmits(['delete-item']);
 </script>
 
 <style scoped>
