@@ -1,0 +1,5 @@
+[
+  { "id": "all", "title": "Все" },
+  { "id": "active", "title": "Активные" },
+  { "id": "inactive", "title": "Неактивные" }
+]
