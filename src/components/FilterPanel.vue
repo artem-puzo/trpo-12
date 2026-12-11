@@ -4,28 +4,26 @@
       v-for="filter in filters"
       :key="filter.id"
       :class="{ active: currentFilter === filter.id }"
-      @click="$emit('change-filter', filter.id)"
+      @click="emit('change-filter', filter.id)"
     >
       {{ filter.title }}
     </button>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'FilterPanel',
-  props: {
-    filters: {
-      type: Array,
-      required: true
-    },
-    currentFilter: {
-      type: String,
-      required: true
-    }
+<script setup>
+const props = defineProps({
+  filters: {
+    type: Array,
+    required: true
   },
-  emits: ['change-filter']
-}
+  currentFilter: {
+    type: String,
+    required: true
+  }
+});
+
+const emit = defineEmits(['change-filter']);
 </script>
 
 <style scoped>
