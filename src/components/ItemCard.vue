@@ -1,12 +1,10 @@
 <template>
   <div class="item-card">
     <div>
-      <h3>{{ item.title }}</h3>
+      <h3>{{ item.title || 'Без названия'  }}</h3>
       <p class="status">
         Статус: 
-        <span v-if="item.active === undefined" class="unknown">Неизвестно</span>
-        <span v-else-if="item.active" class="active">Активен</span>
-        <span v-else class="inactive">Неактивен</span>
+        <span>{{ item.active === undefined ? 'Неизвестно' : (item.active ? 'Активен' : 'Неактивен') }}</span>
       </p>
     </div>
     <button class="delete-btn" @click="emit('delete-item', item.id)">Удалить</button>
@@ -14,7 +12,7 @@
 </template>
 
 <script setup>
-const props = defineProps({
+defineProps({
   item: {
     type: Object,
     required: true
