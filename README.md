@@ -1,50 +1,72 @@
-# trpo-pr12-abdrakhmanov
+# Практическая работа №12 - Менеджер задач (Vue 3 Options API)
 
-This template should help get you started developing with Vue 3 in Vite.
+## Описание
+Приложение для управления задачами (каталог задач). Использует Options API, компонентный подход, реактивное состояние, вычисляемые свойства (computed) и проверку состояний интерфейса (loading, error, empty, success).
 
-## Recommended IDE Setup
+## Технологии
+- Vue 3 (Options API)
+- Vite
+- HTML/CSS
+- JSON (в качестве источника данных)
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Запуск проекта
+1. Установите зависимости: `npm install`
+2. Запустите сервер разработки: `npm run dev`
+3. Сборка для продакшена: `npm run build`
 
-## Recommended Browser Setup
+## Структура проекта
+- `src/App.vue` — корневой компонент (управление состоянием, фильтрация, добавление/удаление)
+- `src/components/FilterPanel.vue` — панель фильтров (props, emits)
+- `src/components/ItemList.vue` — список задач (props, пустое состояние)
+- `src/components/ItemCard.vue` — карточка задачи (props, emits)
+- `src/data/` — JSON файлы с исходными данными
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Как проверить работу
+1. При запуске видна имитация загрузки данных (1 секунда).
+2. Выберите фильтр (например, "Готово"), список пересчитается автоматически через computed.
+3. Введите название в поле и нажмите "Добавить" — новая задача появится в списке (валидация пустого поля работает).
+4. Удалите задачу кнопкой "Удалить" — событие уйдет в App через emits.
+5. Чтобы проверить пустое состояние, отфильтруйте задачи, которых нет (например, удалите все "Новые").
 
-## Customize configuration
+## Чек-лист корректности
+- [x] Проект запускается по README без ручных правок.
+- [x] Файлы dataset (items.json, filters.json) используются.
+- [x] Нет ошибок в Console.
+- [x] Отработаны состояния loading и empty.
+- [x] Соблюдены правила props (не мутируются) и emits (вверх через $emit).
+- [x] Использован устойчивый key (item.id) в v-for.
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Сравнение Options API и Composition API (на примере проекта)
 
-## Project Setup
+| Концепция | Options API (ПР 12) | Composition API (ПР 13) |
+| :--- | :--- | :--- |
+| **Состояние** | `data() { return { items: [] } }` | `const items = ref([])` |
+| **Производное состояние** | `computed: { visibleItems() { ... } }` | `const visibleItems = computed(() => ...)` |
+| **Методы** | `methods: { removeItem(id) { ... } }` | `const removeItem = (id) => { ... }` |
+| **Жизненный цикл** | `mounted() { this.fetchData() }` | `onMounted(() => fetchData())` |
+| **Входные данные (Props)** | `props: { items: Array }` | `const props = defineProps({ items: Array })` |
 
-```sh
-npm install
-```
+### Зачем нужны composables (например, `useItems`)?
+Composables позволяют выносить повторяющуюся логику (загрузка, обработка ошибок, фильтрация) в отдельные функции. Это решает проблему "сквозной функциональности" (когда одна логика размазана по `data`, `methods` и `computed`). 
+Кроме того, мы не должны пихать всё в один `<script setup>`, потому что при росте проекта файл превратится в "лапшу". Composable инкапсулирует одну конкретную задачу (работу с задачами) и делает код переиспользуемым.
 
-### Compile and Hot-Reload for Development
+## Отчет по Практической работе №14
 
-```sh
-npm run dev
-```
+### 1. Найденные и исправленные дефекты (Bug Cases)
+*   **B01 (Повторная фильтрация в шаблоне):** Исправлено вынесением фильтрации в `computed` внутри `useItems.js`. В шаблоне используется только готовый `visibleItems`.
+*   **B02 (Мутация prop):** В `ItemCard.vue` запрещено менять `item.active`. Добавлено событие `emit('toggle-status', id)`, родитель меняет состояние.
+*   **B03 (Index as Key):** Использован устойчивый `:key="item.id"` в `v-for`.
+*   **B04 (Ошибка при отсутствующем поле):** В `ItemCard.vue` добавлен fallback: `item.title || 'Без названия'`.
 
-### Compile and Minify for Production
+### 2. Проверка Edge Cases (`broken_items.json`)
+Приложение стабильно обрабатывает объекты без поля `title` и с `title: null`. Выводится заглушка "Без названия".
 
-```sh
-npm run build
-```
+### 3. Автоматизированные тесты
+Добавлен `vitest`. Написано 3 теста:
+1. Проверка корректности фильтрации элементов.
+2. Обработка пустого массива.
+3. Рендер `ItemCard` с отсутствующим полем `title`.
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+### 4. Чек-лист (`quality_checklist.csv`)
+Все проверки пройдены (файл приложен в папке `docs`).
+Production build (`npm run build`) завершается успешно.
