@@ -1,0 +1,7 @@
+check;status
+Console without errors;ВЫПОЛНЕНО
+Stable keys;ВЫПОЛНЕНО
+No prop mutation;ВЫПОЛНЕНО
+Build passes;ВЫПОЛНЕНО
+Error state exists;ВЫПОЛНЕНО
+Tests pass;ВЫПОЛНЕНО
